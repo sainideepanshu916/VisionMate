@@ -1,0 +1,10 @@
+# VisionMate - Python packages (Python 3.10 - 3.14, 64-bit)
+flask>=3.0,<4
+waitress>=3.0              # production web server that works on Windows, Linux and Mac
+opencv-python-headless>=5.0,<6   # runs the AI models; OpenCV 4 cannot run the text reader
+numpy>=2.0
+pillow>=10.1
+qrcode>=7.4                # QR code so a phone can open the app
+
+# Only needed for the automated tests (python -m pytest)
+pytest>=8.0

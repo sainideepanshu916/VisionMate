@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="VisionMate">
+  <rect width="512" height="512" rx="112" fill="#0b1220"/>
+  <path d="M56 256 C136 136 376 136 456 256 C376 376 136 376 56 256 Z" fill="#ffd43b"/>
+  <circle cx="256" cy="256" r="86" fill="#0b1220"/>
+  <circle cx="256" cy="256" r="40" fill="#ffffff"/>
+  <circle cx="284" cy="226" r="16" fill="#0b1220"/>
+</svg>

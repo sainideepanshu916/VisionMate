@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="VisionMate - an AI visual assistant that describes scenes, reads text and names colours aloud.">
+  <title>VisionMate</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#result">Skip to result</a>
+
+  <header class="top">
+    <div class="brand">
+      <img src="/static/icon.svg" alt="" width="40" height="40">
+      <div>
+        <h1>VisionMate</h1>
+        <p class="tagline">AI visual assistant</p>
+      </div>
+    </div>
+    <p id="server-status" class="server-status" role="status">Connecting…</p>
+  </header>
+
+  <main>
+    <section class="actions" aria-label="Choose what to do">
+      <button type="button" class="action" data-mode="describe" id="btn-describe" aria-describedby="hint-describe">
+        <span class="action-icon" aria-hidden="true">👁️</span>
+        <span class="action-label">Describe scene</span>
+        <span class="action-hint" id="hint-describe">What is in front of me?<span class="key"> Keyboard: D</span></span>
+      </button>
+      <button type="button" class="action" data-mode="read" id="btn-read" aria-describedby="hint-read">
+        <span class="action-icon" aria-hidden="true">📖</span>
+        <span class="action-label">Read text</span>
+        <span class="action-hint" id="hint-read">Signs, labels, letters.<span class="key"> Keyboard: R</span></span>
+      </button>
+      <button type="button" class="action" data-mode="color" id="btn-color" aria-describedby="hint-color">
+        <span class="action-icon" aria-hidden="true">🎨</span>
+        <span class="action-label">Identify colour</span>
+        <span class="action-hint" id="hint-color">Clothes and objects.<span class="key"> Keyboard: C</span></span>
+      </button>
+    </section>
+    <p class="how-to" id="how-to">Tap a button, take a photo, and VisionMate speaks the answer.</p>
+
+    <section id="live-section" class="live" hidden aria-label="Live camera">
+      <label class="switch">
+        <input type="checkbox" id="live-toggle">
+        <span>Use live camera preview instead of taking a photo</span>
+      </label>
+      <video id="live-video" playsinline muted hidden aria-label="Live camera preview"></video>
+    </section>
+
+    <section class="result-section" aria-labelledby="result-title">
+      <h2 id="result-title">Result</h2>
+      <p id="busy" class="busy" hidden><span class="spinner" aria-hidden="true"></span> Analysing the photo…</p>
+      <div id="result" class="result" tabindex="-1" aria-live="polite" aria-atomic="true">Take a photo to begin.</div>
+      <ul id="warnings" class="warnings" hidden></ul>
+      <div class="controls">
+        <button type="button" id="btn-repeat" class="secondary" disabled>🔁 Repeat <span class="key">(P)</span></button>
+        <button type="button" id="btn-stop" class="secondary" disabled>⏹ Stop <span class="key">(Esc)</span></button>
+        <button type="button" id="btn-copy" class="secondary" disabled>📋 Copy text</button>
+      </div>
+      <figure id="preview-wrap" class="preview" hidden>
+        <canvas id="preview" role="img" aria-label="The last photo"></canvas>
+        <figcaption>For a sighted helper: boxes show what VisionMate found.</figcaption>
+      </figure>
+      <details id="details-wrap" class="details" hidden>
+        <summary>More details</summary>
+        <div id="details"></div>
+      </details>
+    </section>
+
+    <section class="panels">
+      <details>
+        <summary>⚙️ Settings</summary>
+        <div class="settings">
+          <label class="switch"><input type="checkbox" id="set-speech" checked> <span>Speak results aloud</span></label>
+          <label class="switch"><input type="checkbox" id="set-vibrate" checked> <span>Vibrate when a result is ready (Android)</span></label>
+          <label for="set-voice">Voice</label>
+          <select id="set-voice"><option value="">Default voice</option></select>
+          <label for="set-rate">Speaking speed: <output id="rate-value" for="set-rate">1.0</output>×</label>
+          <input type="range" id="set-rate" min="0.6" max="1.6" step="0.1" value="1">
+          <button type="button" id="btn-test-voice" class="secondary">🔊 Test voice</button>
+          <button type="button" id="btn-gallery" class="secondary">🖼️ Choose a saved photo instead</button>
+        </div>
+      </details>
+
+      <details id="phone-panel">
+        <summary>📱 Open on your phone</summary>
+        <div class="phone">
+          <p id="phone-text">Start VisionMate with <code>python start.py</code> to use it from a phone.</p>
+          <img id="phone-qr" class="qr" alt="QR code to open VisionMate on your phone" hidden width="220" height="220">
+          <ul id="phone-urls"></ul>
+          <p class="small">The phone must be on the same Wi-Fi as this computer, or on the computer's hotspot.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>🛡️ Safety and privacy</summary>
+        <div class="about">
+          <p id="safety-note"><strong>VisionMate gives rough, automatic descriptions and can be wrong.
+            Do not rely on it for crossing roads, steps, medicines or money.</strong></p>
+          <p>Photos are processed in memory on the VisionMate computer and are <strong>never saved</strong>.</p>
+          <p>Object detection: YOLOX-S. Text reading: PaddleOCR PP-OCRv4. Both run offline with OpenCV.
+            Directions (left, ahead, right) and distances are rough guesses from the photo.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">VisionMate · student project · works offline on your own Wi-Fi</footer>
+
+  <!-- Hidden file inputs: "capture" opens the phone's rear camera directly -->
+  <input type="file" id="camera-input" class="file-input" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+  <input type="file" id="gallery-input" class="file-input" accept="image/*" tabindex="-1" aria-hidden="true">
+</body>
+</html>
